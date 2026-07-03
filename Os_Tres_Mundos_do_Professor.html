@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Aldemar Araujo Castro">
+<title>Os Três Mundos do Professor · Aldemar Araujo Castro</title>
+<style>
+:root {
+  --navy:#14202B; --gold:#C9A227; --ink:#222; --paper:#fff;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --cond:"Arial Narrow","Avenir Next Condensed","Helvetica Neue",Arial,sans-serif;
+}
+.c1{--prim:#7A5C3E;--acc:#C8A87C;--bg:#FBF6EE}
+.c2{--prim:#1F5F8B;--acc:#7FB2D9;--bg:#FFFFFF}
+.c3{--prim:#174E4F;--acc:#66A6A0;--bg:#FFFFFF}
+.c4{--prim:#3D3D6B;--acc:#8C8CC0;--bg:#FFFFFF}
+.c5{--prim:#2F6B3A;--acc:#88B98F;--bg:#FFFFFF}
+.c6{--prim:#8A5A16;--acc:#D2A24C;--bg:#FFFFFF}
+.c7{--prim:#7A2E3F;--acc:#C98A98;--bg:#FFFFFF}
+.c8{--prim:#215E6B;--acc:#7BB4BE;--bg:#FFFFFF}
+.c9{--prim:#1B1B2A;--acc:#C9A227;--bg:#F4F4F6}
+
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}
+  .reveal{transition:none!important;opacity:1!important;transform:none!important}}
+body{font-family:var(--serif);color:var(--ink);background:var(--paper);line-height:1.65}
+a{color:inherit}
+a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* barra fixa: livro, capítulo corrente, autor e progresso */
+#barra{position:fixed;inset:0 0 auto 0;z-index:50;color:#fff;
+  background:var(--navy);transition:background .45s;display:flex;align-items:center;
+  justify-content:space-between;padding:.55rem 1.1rem;font-family:var(--cond);
+  letter-spacing:.14em;font-size:.72rem;text-transform:uppercase}
+#barra .autor{opacity:.75;display:none}
+@media(min-width:700px){#barra .autor{display:block}}
+#progresso{position:fixed;top:0;left:0;height:3px;background:var(--gold);
+  width:0;z-index:60;transition:background .45s}
+
+/* capa */
+#capa{min-height:100vh;background:var(--navy);color:#fff;display:flex;
+  flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:5rem 1.5rem 3rem;gap:1.1rem}
+#capa .mundos{display:flex;gap:-1rem;margin-bottom:1.2rem}
+#capa .mundo{width:110px;height:110px;border-radius:50%;display:flex;
+  align-items:center;justify-content:center;font-family:var(--cond);
+  font-size:.7rem;letter-spacing:.18em;color:var(--navy);font-weight:700;
+  margin:0 -8px}
+#capa h1{font-size:clamp(2.2rem,6vw,3.6rem);line-height:1.12;font-weight:700}
+#capa .sub{font-family:var(--cond);letter-spacing:.06em;color:#c9ced6;
+  max-width:34ch;font-size:1.02rem}
+#capa .filete{width:9rem;height:1px;background:var(--gold);margin:.8rem 0}
+#capa .autor{font-family:var(--cond);letter-spacing:.22em;font-size:1.05rem;
+  text-transform:uppercase;font-weight:700}
+#capa .local{font-family:var(--cond);letter-spacing:.2em;font-size:.75rem;color:#9aa3ae}
+
+/* sumário */
+#sumario{max-width:46rem;margin:0 auto;padding:5.5rem 1.5rem 3.5rem}
+#sumario h2{font-family:var(--cond);letter-spacing:.2em;text-transform:uppercase;
+  font-size:1rem;color:var(--navy);border-bottom:2px solid var(--gold);
+  padding-bottom:.5rem;margin-bottom:1.2rem}
+#sumario ol{list-style:none;padding:0}
+#sumario li+li{border-top:1px solid #e6e4de}
+#sumario a{display:flex;align-items:center;gap:.7rem;padding:.65rem .2rem;
+  text-decoration:none}
+#sumario a:hover{background:#faf8f2}
+.dot{width:.7rem;height:.7rem;border-radius:50%;background:var(--d);flex:none}
+
+/* seções planas */
+.plain .corpo{max-width:44rem;margin:0 auto;padding:5.5rem 1.5rem 3.5rem}
+.plain h2{font-family:var(--cond);font-size:1.7rem;letter-spacing:.03em;
+  color:var(--navy);margin-bottom:1rem}
+
+/* capítulos: abertura em cor plena, assinatura do projeto */
+.abertura{min-height:88vh;background:var(--prim);color:#fff;position:relative;
+  display:flex;flex-direction:column;justify-content:center;overflow:hidden;
+  padding:6rem 1.5rem 3rem;isolation:isolate}
+.abertura::after{content:"";position:absolute;inset:auto 0 0 0;height:14%;
+  background:var(--acc);opacity:.25}
+.numero{position:absolute;right:-.05em;top:45%;transform:translateY(-52%);
+  font-size:clamp(14rem,38vw,26rem);font-weight:700;opacity:.15;line-height:1;
+  font-family:var(--serif);z-index:-1}
+.eyebrow{font-family:var(--cond);letter-spacing:.3em;text-transform:uppercase;
+  font-size:.8rem;margin:0 auto .4rem;max-width:52rem;width:100%}
+.abertura h2{font-size:clamp(1.7rem,4.4vw,2.7rem);max-width:52rem;margin:0 auto 1.6rem;
+  width:100%;line-height:1.15}
+.art{max-width:34rem;width:100%;margin:0 auto;display:block}
+
+/* corpo dos capítulos */
+.corpo{background:var(--bg,#fff)}
+.chapter .corpo{padding:3.2rem 1.5rem 3.8rem}
+.chapter .corpo>*{max-width:44rem;margin-left:auto;margin-right:auto}
+.chapter h3{font-family:var(--cond);color:var(--prim);font-size:1.28rem;
+  letter-spacing:.02em;margin:1.9rem auto .6rem;border-left:5px solid var(--acc);
+  padding-left:.6rem}
+.chapter p{margin-bottom:1rem;text-align:justify;hyphens:auto}
+strong{color:var(--prim,#000)}
+
+/* variações por capítulo */
+.c5 .corpo p{border-left:2px solid var(--acc);padding-left:1rem}
+.c9 .corpo{background:var(--bg);box-shadow:inset -10px 0 0 var(--prim)}
+.c9.dark .abertura h2,.c9.dark .eyebrow{color:#EEE9DA}
+
+/* pontos para recordar */
+.pontos{border:1.5px solid var(--prim,#5B5B5B);margin:2rem auto;
+  background:color-mix(in srgb,var(--acc,#9A9A9A) 16%,#fff)}
+.pontos h4{background:var(--prim,#5B5B5B);color:#fff;font-family:var(--cond);
+  letter-spacing:.2em;text-transform:uppercase;font-size:.82rem;
+  padding:.55rem .9rem;font-weight:700}
+.pontos ol{padding:.9rem 1.1rem .9rem 2.2rem;font-size:.95rem}
+.pontos li{margin-bottom:.35rem}
+
+/* rodapé */
+footer{background:var(--navy);color:#c9ced6;text-align:center;
+  padding:2.2rem 1.5rem;font-family:var(--cond);letter-spacing:.16em;
+  font-size:.78rem;text-transform:uppercase}
+footer .nome{color:#fff;font-weight:700;display:block;margin-bottom:.3rem}
+
+/* revelação suave */
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s}
+.reveal.on{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<div id="progresso" role="presentation"></div>
+<header id="barra">
+  <span id="b-livro">Os Três Mundos do Professor</span>
+  <span class="autor">Aldemar Araujo Castro</span>
+  <span id="b-cap" aria-live="polite">Capa</span>
+</header>
+
+<section id="capa" data-curto="Capa" data-prim="#14202B" data-acc="#C9A227">
+  <div class="mundos" aria-hidden="true">
+    <div class="mundo" style="background:#C8A87C">ANALÓGICO</div>
+    <div class="mundo" style="background:#7FB2D9">DIGITAL</div>
+    <div class="mundo" style="background:#C9A227">IA</div>
+  </div>
+  <h1>Os Três Mundos do Professor</h1>
+  <p class="sub">Analógico, digital e inteligência artificial na prática docente</p>
+  <div class="filete" aria-hidden="true"></div>
+  <p class="autor">Aldemar Araujo Castro</p>
+  <p class="local">Maceió · 2026</p>
+</section>
+
+<nav id="sumario" data-curto="Sumário" data-prim="#14202B" data-acc="#C9A227"
+     aria-label="Sumário">
+  <h2>Sumário</h2>
+  <ol><li><a href="#apresentacao"><span class="dot" style="--d:#5B5B5B"></span>Apresentação</a></li><li><a href="#cap1"><span class="dot" style="--d:#7A5C3E"></span>Capítulo 1. Os três mundos e a transição entre eles</a></li><li><a href="#cap2"><span class="dot" style="--d:#1F5F8B"></span>Capítulo 2. O processo de pesquisa repensado</a></li><li><a href="#cap3"><span class="dot" style="--d:#174E4F"></span>Capítulo 3. A escolha do ecossistema</a></li><li><a href="#cap4"><span class="dot" style="--d:#3D3D6B"></span>Capítulo 4. Anatomia do NotebookLM</a></li><li><a href="#cap5"><span class="dot" style="--d:#2F6B3A"></span>Capítulo 5. O controle das fontes como antídoto à alucinação</a></li><li><a href="#cap6"><span class="dot" style="--d:#8A5A16"></span>Capítulo 6. Os três níveis de uso</a></li><li><a href="#cap7"><span class="dot" style="--d:#7A2E3F"></span>Capítulo 7. Casos docentes</a></li><li><a href="#cap8"><span class="dot" style="--d:#215E6B"></span>Capítulo 8. Compartilhamento, contas e privacidade</a></li><li><a href="#cap9"><span class="dot" style="--d:#1B1B2A"></span>Capítulo 9. Postura crítica e o futuro</a></li><li><a href="#sec0"><span class="dot" style="--d:#5B5B5B"></span>Encerramento</a></li><li><a href="#sec1"><span class="dot" style="--d:#5B5B5B"></span>Nota de transparência</a></li></ol>
+</nav>
+
+
+<section class="plain" id="apresentacao" data-curto="Apresentação" data-prim="#14202B" data-acc="#C9A227">
+  <div class="corpo"><h2>Apresentação</h2>
+  <p>Este livro nasceu de uma oficina presencial dedicada a professores do ensino superior. O que se lê aqui não é um manual técnico escrito de fora para dentro, mas o registro organizado de uma prática: a de um docente que, ao longo dos últimos anos, incorporou a inteligência artificial ao cotidiano do ensino, da pesquisa e da gestão acadêmica, e que decidiu compartilhar o caminho percorrido, incluindo os erros, as descobertas e as cautelas.</p>
+<p>A tese central é simples de enunciar e trabalhosa de praticar: vivemos simultaneamente em três mundos, o analógico, o digital e o mundo da inteligência artificial, e a competência profissional contemporânea consiste em transitar entre eles com deliberação, sabendo o que cada um faz melhor. Nenhum dos três substitui os demais. O professor que domina essa transição multiplica sua capacidade de produzir material didático, de atender alunos e de manter atualizado o próprio conhecimento. O professor que a ignora não desaparece, mas passa a operar com uma fração da capacidade disponível.</p>
+<p>A ferramenta escolhida como fio condutor é o <strong>NotebookLM</strong>, do ecossistema Google, apresentada não como a única opção, mas como porta de entrada acessível para um princípio que vale para qualquer sistema de inteligência artificial: o controle das fontes de informação. Ao longo dos capítulos, o leitor encontrará o raciocínio que fundamenta cada escolha, os casos de uso testados em sala de aula e, ao final de cada capítulo, uma síntese em pontos para recordar.</p>
+<p>Uma advertência acompanha todo o livro. As ferramentas descritas mudam sem aviso. Botões trocam de lugar, recursos surgem e desaparecem, versões gratuitas tornam-se pagas. O que não muda é o raciocínio. Por isso, o leitor deve tratar as descrições de interface como fotografias de um momento e os princípios como o verdadeiro conteúdo.</p></div>
+</section>
+
+<section class="chapter c1" id="cap1" data-curto="Os três mundos"
+         data-prim="#7A5C3E" data-acc="#C8A87C">
+  <div class="abertura">
+    <span class="numero" aria-hidden="true">1</span>
+    <p class="eyebrow">Capítulo 1</p>
+    <h2>Os três mundos e a transição entre eles</h2>
+    <svg class="art" viewBox="0 0 600 300" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><circle cx="180" cy="140" r="64" fill="#8a6a48" opacity=".9"/><text x="180" y="146" fill="#fff" font-size="15" font-weight="700" letter-spacing="2" text-anchor="middle" font-family="Arial Narrow, Avenir Next Condensed, sans-serif">ANALÓGICO</text><circle cx="300" cy="140" r="64" fill="#a9814f" opacity=".9"/><text x="300" y="146" fill="#fff" font-size="15" font-weight="700" letter-spacing="2" text-anchor="middle" font-family="Arial Narrow, Avenir Next Condensed, sans-serif">DIGITAL</text><circle cx="420" cy="140" r="64" fill="#C8A87C" opacity=".9"/><text x="420" y="146" fill="#fff" font-size="15" font-weight="700" letter-spacing="2" text-anchor="middle" font-family="Arial Narrow, Avenir Next Condensed, sans-serif">IA</text><path d="M 223 232 h 34 m 0 0 l -9 -7 m 9 7 l -9 7" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M 343 232 h 34 m 0 0 l -9 -7 m 9 7 l -9 7" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+  </div>
+  <div class="corpo">
+    <h3>A chegada do terceiro mundo</h3>
+<p>Durante muito tempo, houve apenas um mundo, o analógico, e nele o professor foi formado. Era o mundo do papel e do lápis, da pasta física guardada na estante, da máquina de escrever, da biblioteca percorrida corredor a corredor e da conversa presencial como via principal de aprendizado. Era um mundo lento, mas estável: os instrumentos duravam décadas, os processos mudavam pouco, e a competência acumulada em uma geração servia quase intacta à seguinte. Nele, mal ou bem, aprendemos a raciocinar, a pesquisar e a ensinar, e essa formação, longe de ter sido superada, é a base sobre a qual tudo o que veio depois se assentou.</p>
+<p>Quando o mundo digital chegou, ele já veio carregado: muita informação, muitas ferramentas, e uma sensação difusa de estar sempre um passo atrás. O professor mal terminava de se adaptar à transição do papel para o computador, do computador para a internet, da internet para a nuvem, quando algo maior aconteceu. Em novembro de 2022, a OpenAI lançou o ChatGPT, e o lançamento, em termos históricos, é como se tivesse ocorrido ontem.</p>
+<p>O efeito foi desorganizador. Estávamos começando a arrumar mentalmente qual ferramenta usar e como usar, quando a inteligência artificial generativa bagunçou tudo, e bagunçou de um jeito novo, porque a bagunça se renova a cada mês. Chega um ponto em que a pessoa fica perdida: onde uso um mundo, onde uso o outro?</p>
+<p>A saída dessa confusão não é escolher um mundo e abandonar os demais. É reconhecer que são três, que cada um tem lógica própria, e que a habilidade decisiva é saber quando entrar e quando sair de cada um.</p>
+<h3>O que cada mundo faz melhor</h3>
+<p>O <strong>mundo analógico</strong> é o do papel, do lápis, da conversa presencial. Nele, mal ou bem, sabemos raciocinar: é o mundo em que fomos formados. Ele continua insubstituível para certas tarefas. Quando se trata de conceber uma ideia nova, uma folha de papel em branco e um lápis continuam sendo instrumentos poderosos de rabisco e descoberta.</p>
+<p>O <strong>mundo digital</strong> é o dos computadores, dos editores de texto, das planilhas e da nuvem. Sua regra de ouro: quanto mais estruturados forem os processos, mais fácil é usá-lo. O mundo digital não inventou processos novos; ele informatizou e aprimorou os processos do mundo analógico. Fazer pesquisa no papel envolvia planejar, executar e divulgar. Fazer pesquisa no computador envolve exatamente o mesmo ciclo, apenas com outras ferramentas.</p>
+<p>O <strong>mundo da inteligência artificial</strong> é qualitativamente diferente, porque nele não apenas executamos processos: discutimos com a ferramenta. A inteligência artificial devolve perguntas, sugere alternativas, oferece contrapontos e produz insights. É essa capacidade dialógica que obriga a repensar os próprios processos, e não apenas a trocá-los de suporte.</p>
+<h3>A transição como habilidade</h3>
+<p>Um exemplo concreto ilustra a transição deliberada entre os mundos. Ao conceber uma startup ou um produto novo, o ponto de partida pode ser inteiramente analógico: papel branco, lápis, rabisco livre. Em seguida, fotografa-se o rabisco, e nesse gesto já se entrou no mundo digital. A fotografia é então entregue à inteligência artificial, que a transforma em desenho estruturado, em esboço apresentável, em ponto de partida para o trabalho. Três mundos, uma única tarefa, cada etapa no ambiente em que rende mais.</p>
+<p>O mesmo vale no sentido inverso. Quando a inteligência artificial gera um banco de questões de prova, a decisão madura pode ser sair do mundo da inteligência artificial e voltar ao mundo digital: copiar o material para o editor de texto e formatar manualmente, lendo cada questão. Poderia a inteligência artificial formatar tudo? Poderia. Mas ao formatar manualmente o professor lê, confere, ganha propriedade sobre a própria prova e evita sustos. O melhor de cada mundo, na ordem certa.</p>
+<p>Essa maturidade tem um componente temporal. As ferramentas de inteligência artificial mudam completamente em ciclos curtos. O que se faz hoje talvez não exista, na mesma forma, no fim do ano. Diante disso, há duas atitudes possíveis. A primeira é esperar a poeira baixar, e quem espera perde, porque a poeira não baixa. A segunda é começar a usar agora, ciente de que tudo mudará, porque quem já aprendeu alguma coisa adapta-se com facilidade à mudança seguinte. Aprender inteligência artificial não é aprender uma ferramenta: é instalar um processo permanente de aprendizado.</p>
+<aside class="pontos"><h4>Pontos para recordar</h4><ol><li>Vivemos em três mundos simultâneos: o analógico, o digital e o da inteligência artificial.</li><li>Nenhum mundo substitui os demais; cada um tem tarefas em que rende mais.</li><li>O mundo digital informatizou os processos do analógico; o mundo da inteligência artificial obriga a repensá-los.</li><li>A habilidade decisiva é a transição deliberada: saber quando entrar e quando sair de cada mundo.</li><li>Voltar do mundo da inteligência artificial ao digital, para revisar e formatar manualmente, é sinal de maturidade, não de atraso.</li><li>As ferramentas mudam sem aviso; os princípios permanecem.</li><li>Começar a usar agora vale mais do que esperar a estabilidade que nunca virá.</li></ol></aside>
+  </div>
+</section>
+<section class="chapter c2" id="cap2" data-curto="O processo repensado"
+         data-prim="#1F5F8B" data-acc="#7FB2D9">
+  <div class="abertura">
+    <span class="numero" aria-hidden="true">2</span>
+    <p class="eyebrow">Capítulo 2</p>
+    <h2>O processo de pesquisa repensado</h2>
+    <svg class="art" viewBox="0 0 600 300" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><line x1="70" y1="150" x2="530" y2="150" stroke="#fff" stroke-width="4"/><text x="300" y="92" fill="#fff" font-size="16" font-weight="700" letter-spacing="2" text-anchor="middle" font-family="Arial Narrow, Avenir Next Condensed, sans-serif">PLANEJAR · EXECUTAR · DIVULGAR</text><circle cx="70" cy="150" r="16" fill="#FFD97A"/><text x="70" y="196" fill="#fff" font-size="14" font-weight="400" letter-spacing="0" text-anchor="middle" font-family="Arial Narrow, Avenir Next Condensed, sans-serif">Escolha</text><text x="70" y="216" fill="#fff" font-size="14" font-weight="400" letter-spacing="0" text-anchor="middle" font-family="Arial Narrow, Avenir Next Condensed, sans-serif">do tema</text><circle cx="185" cy="150" r="16" fill="#7FB2D9"/><text x="185" y="196" fill="#fff" font-size="14" font-weight="400" letter-spacing="0" text-anchor="middle" font-family="Arial Narrow, Avenir Next Condensed, sans-serif">Ideia</text><text x="185" y="216" fill="#fff" font-size="14" font-weight="400" letter-spacing="0" text-anchor="middle" font-family="Arial Narrow, Avenir Next Condensed, sans-serif">brilhante</text><circle cx="300" cy="150" r="16" fill="#7FB2D9"/><text x="300" y="196" fill="#fff" font-size="14" font-weight="400" letter-spacing="0" text-anchor="middle" font-family="Arial Narrow, Avenir Next Condensed, sans-serif">Plano de</text><text x="300" y="216" fill="#fff" font-size="14" font-weight="400" letter-spacing="0" text-anchor="middle" font-family="Arial Narrow, Avenir Next Condensed, sans-serif">intenção</text><circle cx="415" cy="150" r="16" fill="#7FB2D9"/><text x="415" y="196" fill="#fff" font-size="14" font-weight="400" letter-spacing="0" text-anchor="middle" font-family="Arial Narrow, Avenir Next Condensed, sans-serif">Revisão da</text><text x="415" y="216" fill="#fff" font-size="14" font-weight="400" letter-spacing="0" text-anchor="middle" font-family="Arial Narrow, Avenir Next Condensed, sans-serif">literatura</text><circle cx="530" cy="150" r="16" fill="#7FB2D9"/><text x="530" y="196" fill="#fff" font-size="14" font-weight="400" letter-spacing="0" text-anchor="middle" font-family="Arial Narrow, Avenir Next Condensed, sans-serif">Projeto de</text><text x="530" y="216" fill="#fff" font-size="14" font-weight="400" letter-spacing="0" text-anchor="middle" font-family="Arial Narrow, Avenir Next Condensed, sans-serif">pesquisa</text></svg>
+  </div>
+  <div class="corpo">
+    <h3>Planejar, executar e divulgar</h3>
+<p>Todo processo de pesquisa, em qualquer suporte, decompõe-se em três grandes fases: <strong>planejamento, execução e divulgação</strong>. No mundo analógico, com lápis e papel, era assim. No mundo digital, com computadores e internet, continuou sendo assim, apenas com mais velocidade e mais alcance. A pergunta interessante surge quando se chega ao mundo da inteligência artificial: será que esse modelo, que atravessou incólume a primeira transição, é realmente o melhor, ou a novidade é profunda o bastante para modificá-lo?</p>
+<p>A resposta, construída em muitas horas de discussão com os mais diversos modelos de inteligência artificial, é que o ciclo geral resiste, mas uma de suas fases muda por dentro: o planejamento.</p>
+<h3>A etapa que faltava</h3>
+<p>No modelo tradicional, o planejamento da pesquisa começa pela ideia brilhante, avança para o plano de intenção, segue pela revisão da literatura e culmina no projeto de pesquisa. Esse encadeamento funcionou por décadas e foi apenas informatizado na passagem para o mundo digital.</p>
+<p>No mundo da inteligência artificial, cai a ficha: antes da ideia brilhante existe uma etapa anterior, que o modelo clássico tratava como pressuposto e não como fase. Essa etapa é a <strong>escolha do tema</strong>.</p>
+<p>Por que ela emerge agora? Porque a escolha do tema depende de exploração ampla, de levantamento de possibilidades, de identificação de lacunas, e essa é precisamente a tarefa em que a inteligência artificial oferece ganho desproporcional. Um brainstorming conduzido hoje com apoio de inteligência artificial é mais rico, mais rápido e frequentemente mais detalhado do que um brainstorming exclusivamente humano. A ferramenta lê o material de referência e responde perguntas que antes exigiriam semanas: quais são as lacunas existentes, o que converge entre as fontes, o que diverge, o que está faltando.</p>
+<p>Quem já viveu essa experiência reconhece o efeito: parece que algo explode. Percebe-se uma lacuna que anos de leitura convencional não haviam revelado. E há um componente prático que não deve ser subestimado. Para discutir um tema específico, a alternativa humana é o orientador ou um colega, que precisa estar disponível, estar de bom humor e dominar aquele recorte naquela hora. A inteligência artificial, alimentada com as fontes certas, está disponível vinte e quatro horas por dia. Isso não substitui o fator humano da orientação, mas remove o gargalo da exploração inicial.</p>
+<h3>O erro que se descobre em segundos</h3>
+<p>O ganho de velocidade não se limita à concepção. Um episódio ilustra a mudança de escala. Diante de um script estatístico no ambiente R que insistia em falhar, o caminho tradicional foi percorrido primeiro: pegar o material, estudar, revisar linha por linha. Uma semana de estudo, e o erro não apareceu. Submetido o mesmo script à inteligência artificial, a resposta veio em segundos: o erro estava em um detalhe de sintaxe, um espaço, uma vírgula, exatamente o tipo de falha para a qual o olho humano fica cego.</p>
+<p>A lição não é que estudar perdeu o valor. É que o conhecimento prévio continua sendo o que permite julgar a resposta da ferramenta, mas o tempo de localização do problema mudou de semanas para segundos. E mesmo quando a inteligência artificial erra, erra rápido, o que significa que aprendemos mais rápido. O ciclo de tentativa e correção comprimiu-se.</p>
+<aside class="pontos"><h4>Pontos para recordar</h4><ol><li>O ciclo planejar, executar e divulgar sobrevive à chegada da inteligência artificial, mas o planejamento muda por dentro.</li><li>Antes da ideia brilhante existe uma etapa que o modelo clássico não formalizava: a escolha do tema.</li><li>A escolha do tema é a fase em que a inteligência artificial oferece o maior ganho, pelo brainstorming ampliado e pela identificação de lacunas.</li><li>Perguntas estruturantes para as fontes: o que converge, o que diverge, o que está faltando.</li><li>A disponibilidade permanente da ferramenta remove o gargalo da exploração inicial, sem substituir a orientação humana.</li><li>Erros que consumiam semanas de revisão manual podem ser localizados em segundos, e o erro rápido acelera o aprendizado.</li><li>O conhecimento prévio continua indispensável: é ele que permite julgar as respostas.</li></ol></aside>
+  </div>
+</section>
+<section class="chapter c3" id="cap3" data-curto="A escolha do ecossistema"
+         data-prim="#174E4F" data-acc="#66A6A0">
+  <div class="abertura">
+    <span class="numero" aria-hidden="true">3</span>
+    <p class="eyebrow">Capítulo 3</p>
+    <h2>A escolha do ecossistema</h2>
+    <svg class="art" viewBox="0 0 600 300" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><circle cx="300" cy="150" r="72" fill="none" stroke="#66A6A0" stroke-width="1.5"/><circle cx="300" cy="150" r="112" fill="none" stroke="#66A6A0" stroke-width="1.5"/><circle cx="300" cy="150" r="42" fill="#fff"/><text x="300" y="156" fill="#174E4F" font-size="16" font-weight="700" letter-spacing="2" text-anchor="middle" font-family="Arial Narrow, Avenir Next Condensed, sans-serif">GEMINI</text><circle cx="412" cy="150" r="26" fill="#66A6A0"/><text x="412.0" y="155.0" fill="#fff" font-size="11" font-weight="700" letter-spacing="2" text-anchor="middle" font-family="Arial Narrow, Avenir Next Condensed, sans-serif">NotebookLM</text><circle cx="335" cy="257" r="26" fill="#66A6A0"/><text x="334.60990336999413" y="261.5183298250572" fill="#fff" font-size="11" font-weight="700" letter-spacing="2" text-anchor="middle" font-family="Arial Narrow, Avenir Next Condensed, sans-serif">Drive</text><circle cx="209" cy="216" r="26" fill="#66A6A0"/><text x="209.3900966300059" y="220.83194825675702" fill="#fff" font-size="11" font-weight="700" letter-spacing="2" text-anchor="middle" font-family="Arial Narrow, Avenir Next Condensed, sans-serif">Docs</text><circle cx="209" cy="84" r="26" fill="#66A6A0"/><text x="209.39009663000587" y="89.16805174324303" fill="#fff" font-size="11" font-weight="700" letter-spacing="2" text-anchor="middle" font-family="Arial Narrow, Avenir Next Condensed, sans-serif">Agenda</text><circle cx="335" cy="43" r="26" fill="#66A6A0"/><text x="334.6099033699941" y="48.48167017494279" fill="#fff" font-size="11" font-weight="700" letter-spacing="2" text-anchor="middle" font-family="Arial Narrow, Avenir Next Condensed, sans-serif">Planilhas</text></svg>
+  </div>
+  <div class="corpo">
+    <h3>Por que escolher é necessário</h3>
+<p>Diante da oferta de sistemas de inteligência artificial generativa, a primeira decisão do professor não é técnica, é estratégica: por onde começar? A recomendação deste livro, dirigida a quem ainda não começou, é objetiva: comece pelo <strong>Gemini</strong>, do Google, e dentro dele pela ferramenta <strong>NotebookLM</strong>. A justificativa não é a superioridade absoluta de um modelo sobre outro, disputa que muda de vencedor a cada trimestre, mas o <strong>ecossistema</strong>.</p>
+<p>O Google oferece um conjunto integrado que vai do usuário mais básico ao programador avançado: correio eletrônico, agenda, armazenamento em nuvem, editores de documentos e planilhas, e a inteligência artificial embutida em todos eles. Quando se usa a versão paga, o Gemini aparece dentro do próprio Google Docs e das planilhas, sugerindo, expandindo e reescrevendo, com a opção de aceitar ou rejeitar cada mudança. Outros sistemas, ainda que excelentes como modelos de linguagem, ficam na frente da porta, mas não moram dentro da casa: podem até acessar o Google Drive, mas o Drive não é deles.</p>
+<p>Isso não significa exclusividade. Na prática madura, usam-se vários sistemas ao mesmo tempo, incluindo o ChatGPT e o Claude, cada qual para o que faz melhor. A recomendação do Gemini é para o ponto de partida: a interface é amigável, os recursos são integrados e o caminho de crescimento está dado.</p>
+<h3>A migração para a nuvem como pré-requisito</h3>
+<p>Há uma consequência prática da escolha do ecossistema que costuma ser subestimada: para que a inteligência artificial trabalhe sobre os seus documentos, os seus documentos precisam estar acessíveis a ela. Isso implica completar uma migração que muitos professores deixaram pela metade, a migração do computador local para a nuvem.</p>
+<p>A trajetória é conhecida. No mundo analógico, o plano de ensino ficava em uma pasta física. No mundo digital, evoluiu para um arquivo no computador. Com a internet, o passo seguinte é a nuvem, e, se a escolha foi o ecossistema Google, a nuvem é o Google Drive. A migração não se faz de um dia para o outro: planeja-se por etapas, primeiro uma disciplina, depois os documentos pessoais, depois o restante, com uma meta de conclusão. O critério de sucesso é simples: quando for preciso compartilhar uma planilha em uma reunião de colegiado, ela já está lá.</p>
+<p>O benefício aparece imediatamente no NotebookLM: ao adicionar fontes, o botão do Drive está a um clique, os arquivos recentes aparecem primeiro, e o que acabou de ser editado é o que está à mão. O ecossistema recompensa quem se organiza dentro dele.</p>
+<h3>Conta institucional e conta pessoal</h3>
+<p>Um detalhe de governança merece atenção. Quando a instituição de ensino contrata o pacote educacional do Google, o professor logado na conta institucional pode ter acesso à versão profissional das ferramentas sem custo adicional, e com uma vantagem contratual relevante: o acordo institucional prevê que os dados inseridos não são usados para treinar os modelos. Na conta pessoal gratuita, a regra é outra, e as informações inseridas podem ser aproveitadas pelo fornecedor.</p>
+<p>A contrapartida da gratuidade institucional é a precariedade: a instituição não controla o que o fornecedor decide mudar, e o que hoje é oferecido pode ser retirado ou reduzido sem aviso. Por isso, a prática recomendada é dupla: usar a conta institucional para o trabalho, aproveitando a proteção contratual, e manter, quem puder, uma conta pessoal paga como garantia de continuidade. Confiar exclusivamente na cortesia institucional é arriscar o fluxo de trabalho a uma decisão comercial alheia.</p>
+<aside class="pontos"><h4>Pontos para recordar</h4><ol><li>A primeira decisão não é qual modelo é melhor, e sim qual ecossistema sustenta o trabalho de ponta a ponta.</li><li>O Gemini com o NotebookLM é a porta de entrada recomendada pela integração e pela interface amigável.</li><li>Na prática madura, usam-se vários sistemas simultaneamente, cada qual para o que faz melhor.</li><li>A migração completa para a nuvem é pré-requisito: a inteligência artificial só trabalha sobre o que alcança.</li><li>A migração se planeja por etapas, com meta de conclusão, e não se improvisa.</li><li>A conta institucional oferece proteção contratual dos dados; a conta pessoal paga oferece continuidade.</li><li>Não dependa exclusivamente de benefício gratuito que pode ser retirado sem aviso.</li></ol></aside>
+  </div>
+</section>
+<section class="chapter c4" id="cap4" data-curto="Anatomia do NotebookLM"
+         data-prim="#3D3D6B" data-acc="#8C8CC0">
+  <div class="abertura">
+    <span class="numero" aria-hidden="true">4</span>
+    <p class="eyebrow">Capítulo 4</p>
+    <h2>Anatomia do NotebookLM</h2>
+    <svg class="art" viewBox="0 0 600 300" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><rect x="78" y="80" width="130" height="150" rx="12" fill="#fff" opacity=".14"/><rect x="78" y="80" width="130" height="150" rx="12" fill="none" stroke="#fff" stroke-width="2"/><line x1="96" y1="108" x2="190" y2="108" stroke="#8C8CC0" stroke-width="3" stroke-linecap="round"/><line x1="96" y1="136" x2="190" y2="136" stroke="#8C8CC0" stroke-width="3" stroke-linecap="round"/><line x1="96" y1="164" x2="190" y2="164" stroke="#8C8CC0" stroke-width="3" stroke-linecap="round"/><line x1="96" y1="192" x2="190" y2="192" stroke="#8C8CC0" stroke-width="3" stroke-linecap="round"/><text x="143" y="62" fill="#fff" font-size="15" font-weight="700" letter-spacing="2" text-anchor="middle" font-family="Arial Narrow, Avenir Next Condensed, sans-serif">FONTES</text><rect x="238" y="80" width="130" height="150" rx="12" fill="#fff" opacity=".14"/><rect x="238" y="80" width="130" height="150" rx="12" fill="none" stroke="#fff" stroke-width="2"/><line x1="256" y1="108" x2="350" y2="108" stroke="#8C8CC0" stroke-width="3" stroke-linecap="round"/><line x1="256" y1="136" x2="350" y2="136" stroke="#8C8CC0" stroke-width="3" stroke-linecap="round"/><line x1="256" y1="164" x2="350" y2="164" stroke="#8C8CC0" stroke-width="3" stroke-linecap="round"/><line x1="256" y1="192" x2="350" y2="192" stroke="#8C8CC0" stroke-width="3" stroke-linecap="round"/><text x="303" y="62" fill="#fff" font-size="15" font-weight="700" letter-spacing="2" text-anchor="middle" font-family="Arial Narrow, Avenir Next Condensed, sans-serif">CHAT</text><rect x="398" y="80" width="130" height="150" rx="12" fill="#fff" opacity=".14"/><rect x="398" y="80" width="130" height="150" rx="12" fill="none" stroke="#fff" stroke-width="2"/><line x1="416" y1="108" x2="510" y2="108" stroke="#8C8CC0" stroke-width="3" stroke-linecap="round"/><line x1="416" y1="136" x2="510" y2="136" stroke="#8C8CC0" stroke-width="3" stroke-linecap="round"/><line x1="416" y1="164" x2="510" y2="164" stroke="#8C8CC0" stroke-width="3" stroke-linecap="round"/><line x1="416" y1="192" x2="510" y2="192" stroke="#8C8CC0" stroke-width="3" stroke-linecap="round"/><text x="463" y="62" fill="#fff" font-size="15" font-weight="700" letter-spacing="2" text-anchor="middle" font-family="Arial Narrow, Avenir Next Condensed, sans-serif">ESTÚDIO</text></svg>
+  </div>
+  <div class="corpo">
+    <h3>Três painéis, uma lógica</h3>
+<p>O NotebookLM organiza-se em três áreas bem distintas, e compreender a função de cada uma é compreender a ferramenta inteira.</p>
+<p>À esquerda ficam as <strong>fontes</strong>. É ali que o usuário deposita o material sobre o qual a inteligência artificial vai trabalhar: arquivos PDF, documentos de texto, apresentações, endereços de páginas e até vídeos do YouTube. Cada tipo de fonte recebe um ícone e uma cor próprios, o que permite identificar de relance o que é PDF, o que é documento de texto e o que é vídeo. Um recurso recente passou a organizar automaticamente as fontes em grupos, o que resolveu o incômodo antigo de vê-las empilhadas sem ordem.</p>
+<p>No centro fica o <strong>chat</strong>, o espaço de conversa. É ali que se pergunta, se pede análise, se discute com a ferramenta. A comunicação, no momento em que este livro foi escrito, é por texto digitado, e a expectativa é que a interação por voz chegue em atualizações futuras, como já ocorre em outras ferramentas do mesmo fornecedor.</p>
+<p>À direita fica o <strong>estúdio</strong>, a área de criação automática. A partir das fontes carregadas, o estúdio gera produtos prontos: infográfico, resumo em áudio no formato de podcast, resumo em vídeo, apresentação de slides, mapa mental, cartões didáticos de pergunta e resposta, e tabelas comparativas. É a área que mais impressiona à primeira vista e a que mais evolui a cada atualização.</p>
+<h3>O vídeo como fonte</h3>
+<p>Entre os tipos de fonte aceitos, o vídeo do YouTube merece destaque pelo efeito multiplicador. Basta copiar o endereço do vídeo e colá-lo no campo de fontes: a ferramenta transcreve o conteúdo integral e passa a tratá-lo como texto. A partir daí, uma palestra de uma hora torna-se objeto de interação: quais os principais pontos, o que há de bom, o que faltou, o que diverge das demais fontes do caderno.</p>
+<p>Existe inclusive uma extensão de navegador que adiciona um botão do NotebookLM a cada vídeo do YouTube, enviando-o para a ferramenta com um clique. O detalhe operacional a observar é para qual caderno o vídeo é enviado, já que, com o tempo, os cadernos se multiplicam.</p>
+<h3>A leitura invertida</h3>
+<p>O acesso fácil à transcrição de qualquer material permite um fluxo de trabalho que inverte a ordem tradicional da leitura. Diante de um texto ou vídeo novo, em vez de começar pela leitura integral, começa-se pelo produto sintético:</p>
+<p>Primeiro, gera-se um <strong>infográfico</strong> do material. Se o infográfico não despertar interesse, o material é descartado ali, com minutos de investimento em vez de horas. Segundo, se o infográfico interessou, gera-se uma <strong>aula</strong> ou apresentação, que organiza o conteúdo visualmente. Terceiro, gera-se o <strong>podcast</strong>, que permite ouvir o conteúdo em deslocamento, com fones de ouvido, sem ocupar os olhos. Quarto, e somente se o material sobreviveu a todos esses filtros, lê-se o texto original.</p>
+<p>Esse funil de triagem não substitui a leitura profunda: ele a protege. O tempo de leitura integral, que é escasso, passa a ser investido apenas no material que demonstrou merecê-lo.</p>
+<h3>Cada caderno é um mundo</h3>
+<p>Uma característica estrutural da ferramenta precisa ser compreendida desde o início: cada caderno, ou notebook, é independente dos demais. O que se faz em um não afeta o outro, e as fontes de um caderno não são visíveis a partir de outro. Há discussões públicas sobre a possibilidade futura de compartilhamento de fontes entre cadernos, mas, no momento, a separação é total.</p>
+<p>Disso decorre uma prática de organização: um caderno por finalidade. Um para a disciplina de pesquisa, outro para a disciplina de direito e tecnologia, outro para os documentos do comitê de ética, outro para o material de uma aula específica, outro para um curso que se está fazendo como aluno. A disciplina de manter cadernos temáticos é o que torna as respostas precisas.</p>
+<aside class="pontos"><h4>Pontos para recordar</h4><ol><li>O NotebookLM tem três áreas: fontes à esquerda, chat ao centro, estúdio à direita.</li><li>As fontes aceitam PDF, documentos, endereços de páginas e vídeos do YouTube, cada tipo com ícone próprio.</li><li>O estúdio gera infográfico, podcast, vídeo, apresentação, mapa mental, cartões didáticos e tabelas.</li><li>Um vídeo de uma hora, transcrito, torna-se material de interação em minutos.</li><li>A leitura invertida usa o funil infográfico, aula, podcast e, por último, o texto original.</li><li>O funil de triagem protege o tempo de leitura profunda em vez de substituí-lo.</li><li>Cada caderno é independente: organize um caderno por finalidade.</li></ol></aside>
+  </div>
+</section>
+<section class="chapter c5" id="cap5" data-curto="O controle das fontes"
+         data-prim="#2F6B3A" data-acc="#88B98F">
+  <div class="abertura">
+    <span class="numero" aria-hidden="true">5</span>
+    <p class="eyebrow">Capítulo 5</p>
+    <h2>O controle das fontes como antídoto à alucinação</h2>
+    <svg class="art" viewBox="0 0 600 300" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><rect x="150" y="45" width="170" height="210" rx="10" fill="#fff"/><line x1="172" y1="78" x2="298" y2="78" stroke="#88B98F" stroke-width="3" stroke-linecap="round"/><line x1="172" y1="108" x2="298" y2="108" stroke="#88B98F" stroke-width="3" stroke-linecap="round"/><line x1="172" y1="138" x2="298" y2="138" stroke="#88B98F" stroke-width="3" stroke-linecap="round"/><line x1="172" y1="168" x2="298" y2="168" stroke="#88B98F" stroke-width="3" stroke-linecap="round"/><line x1="172" y1="198" x2="298" y2="198" stroke="#88B98F" stroke-width="3" stroke-linecap="round"/><line x1="172" y1="228" x2="298" y2="228" stroke="#88B98F" stroke-width="3" stroke-linecap="round"/><line x1="320" y1="78" x2="410" y2="78" stroke="#fff" stroke-width="2" stroke-dasharray="6 6"/><circle cx="430" cy="78" r="18" fill="#88B98F"/><text x="430" y="83" fill="#fff" font-size="15" font-weight="700" letter-spacing="2" text-anchor="middle" font-family="Arial Narrow, Avenir Next Condensed, sans-serif">1</text><line x1="320" y1="138" x2="410" y2="138" stroke="#fff" stroke-width="2" stroke-dasharray="6 6"/><circle cx="430" cy="138" r="18" fill="#88B98F"/><text x="430" y="143" fill="#fff" font-size="15" font-weight="700" letter-spacing="2" text-anchor="middle" font-family="Arial Narrow, Avenir Next Condensed, sans-serif">2</text><line x1="320" y1="228" x2="410" y2="228" stroke="#fff" stroke-width="2" stroke-dasharray="6 6"/><circle cx="430" cy="228" r="18" fill="#88B98F"/><text x="430" y="233" fill="#fff" font-size="15" font-weight="700" letter-spacing="2" text-anchor="middle" font-family="Arial Narrow, Avenir Next Condensed, sans-serif">3</text></svg>
+  </div>
+  <div class="corpo">
+    <h3>O grande segredo</h3>
+<p>Se este livro tivesse de ser resumido a um único princípio operacional, seria este: <strong>controlar aquilo que a ferramenta vai usar como base</strong>. É esse controle que distingue o uso profissional da inteligência artificial do uso recreativo, e é ele que o NotebookLM entrega de forma simples.</p>
+<p>O problema que o controle resolve é conhecido. Quando se faz uma pergunta a um sistema generativo aberto, ele responde com base em tudo o que aprendeu, o que inclui material desatualizado, material de contextos alheios e, no limite, a alucinação: a resposta plausível e falsa. Para o professor, o risco é concreto: a resposta genérica pode divergir do que ele ensina, e a divergência gera conflito com o aluno.</p>
+<p>No NotebookLM, a lógica se inverte. O usuário deposita as próprias fontes, e toda resposta se ancora nelas. Melhor ainda: cada afirmação vem acompanhada da indicação numerada do documento e do trecho em que foi encontrada. Um clique mostra a passagem exata. A pergunta deixa de ser se a resposta é alucinação e passa a ser em qual documento ela se baseia, o que é uma pergunta verificável.</p>
+<h3>Um caso extremo: o acervo normativo do sistema CEP e CONEP</h3>
+<p>O poder do princípio aparece nos acervos normativos. O sistema brasileiro de ética em pesquisa, com seus comitês e sua comissão nacional, produz resoluções, circulares, ofícios, manuais e normas em quantidade que nenhuma memória individual retém. Foi possível reunir, a partir das páginas oficiais, cento e um documentos, e depositá-los todos como fontes de um único caderno.</p>
+<p>O resultado é um consultor normativo permanente. Perguntado, por exemplo, sobre o prazo para o comitê de ética emitir o parecer consubstanciado, o caderno respondeu citando a norma aplicável e indicando o prazo em dias úteis, com a fonte apontada e clicável. A resposta importa menos, aqui, do que o método: com a legislação recente alterando prazos que valiam havia décadas, a consulta ancorada em fontes oficiais, com indicação do documento de origem, é o que permite conferir cada afirmação na fonte primária antes de usá-la. Nenhuma resposta de inteligência artificial, por mais bem ancorada, dispensa essa conferência quando a matéria é normativa.</p>
+<p>O mesmo método serve ao acervo institucional: estatuto, regimento e resoluções internas de uma universidade, reunidos em um caderno, resolvem em segundos as dúvidas que antes exigiam procurar em um site ou depender da memória dos servidores mais antigos, inclusive quando os documentos são conflitantes entre si, situação em que a ferramenta ajuda justamente a expor o conflito.</p>
+<h3>O controle não dispensa a leitura</h3>
+<p>Uma ressalva de honestidade intelectual: usar fontes reais não garante respostas certas. Em um teste com planos de ensino de vários anos carregados no mesmo caderno, a pergunta sobre o horário da disciplina foi respondida com base em um cronograma antigo, e não no plano vigente. A informação era real, estava nos documentos, mas não era a atual.</p>
+<p>A lição é dupla. Primeiro, o usuário precisa ler as respostas com atenção e perguntar de novo, especificando: no plano de ensino mais atual, qual o horário? Segundo, o usuário precisa curar as fontes: se documentos de anos diferentes conflitam, ou se seleciona apenas o vigente para a tarefa em questão, o que a ferramenta permite fazer fonte a fonte, ou se aceita conviver com a ambiguidade. O controle das fontes é o antídoto à alucinação, mas o antídoto à resposta verdadeira e inadequada continua sendo o leitor.</p>
+<aside class="pontos"><h4>Pontos para recordar</h4><ol><li>O princípio central: controlar o que a ferramenta usa como base para responder.</li><li>No NotebookLM, toda resposta se ancora nas fontes depositadas e indica o documento e o trecho de origem.</li><li>A pergunta verificável não é se houve alucinação, e sim em qual fonte a resposta se apoia.</li><li>Acervos normativos e institucionais inteiros podem virar consultores permanentes.</li><li>Em matéria normativa, a indicação da fonte serve para conferir na fonte primária, nunca para dispensar a conferência.</li><li>Fontes reais não garantem respostas atuais: documentos conflitantes produzem respostas verdadeiras e inadequadas.</li><li>Cure as fontes e leia as respostas: o último filtro é sempre o leitor.</li></ol></aside>
+  </div>
+</section>
+<section class="chapter c6" id="cap6" data-curto="Os três níveis de uso"
+         data-prim="#8A5A16" data-acc="#D2A24C">
+  <div class="abertura">
+    <span class="numero" aria-hidden="true">6</span>
+    <p class="eyebrow">Capítulo 6</p>
+    <h2>Os três níveis de uso</h2>
+    <svg class="art" viewBox="0 0 600 300" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><rect x="120" y="190" width="120" height="60" fill="#E9C892"/><text x="180" y="180" fill="#fff" font-size="13" font-weight="700" letter-spacing="2" text-anchor="middle" font-family="Arial Narrow, Avenir Next Condensed, sans-serif">NÍVEL 1 · CLIQUE</text><rect x="240" y="130" width="120" height="120" fill="#D2A24C"/><text x="300" y="120" fill="#fff" font-size="13" font-weight="700" letter-spacing="2" text-anchor="middle" font-family="Arial Narrow, Avenir Next Condensed, sans-serif">NÍVEL 2 · OPÇÕES</text><rect x="360" y="70" width="120" height="180" fill="#8A5A16"/><text x="420" y="60" fill="#fff" font-size="13" font-weight="700" letter-spacing="2" text-anchor="middle" font-family="Arial Narrow, Avenir Next Condensed, sans-serif">NÍVEL 3 · COMANDO</text></svg>
+  </div>
+  <div class="corpo">
+    <h3>Do clique ao comando</h3>
+<p>A relação do usuário com o estúdio do NotebookLM evolui em níveis, como em um jogo, e reconhecer em que nível se está é o primeiro passo para subir.</p>
+<p>O <strong>nível um</strong> é o do clique. O usuário deposita as fontes, conversa pouco com o chat e aciona os botões do estúdio: infográfico, podcast, apresentação. A ferramenta decide tudo, do estilo ao conteúdo, e o resultado, embora frequentemente bom, é o que ela quis criar. É o nível de quem está conhecendo, e não há demérito nele: a recomendação a todo iniciante é exatamente essa, pegar um texto próprio, gerar um resumo em áudio e verificar a qualidade do que sai.</p>
+<p>O <strong>nível dois</strong> é o das opções. Ao lado de cada recurso do estúdio existe um acesso às configurações, e é ali que o usuário começa a ter domínio: escolhe o estilo visual do infográfico, o formato de paisagem, quadrado ou retrato, o idioma da saída, o nível de detalhamento entre conciso, padrão e detalhado, e, decisivamente, quais fontes do caderno serão usadas naquela geração. Essa última escolha conecta este capítulo ao anterior: se o caderno contém planos de ensino de vários anos, gera-se o infográfico selecionando apenas o vigente.</p>
+<p>O <strong>nível três</strong> é o do comando. Cada recurso do estúdio aceita instruções em linguagem natural: um infográfico apenas sobre os horários e dias da disciplina, uma apresentação com seis slides sobre tais tópicos, um roteiro de podcast com foco acadêmico. Nesse nível, o usuário deixa de ser refém do que a ferramenta quer criar e passa a dizer o que quer receber. É a passagem do consumo para o controle.</p>
+<h3>Refinando o produto: o caso da apresentação</h3>
+<p>A apresentação de slides ilustra o ciclo completo de refinamento. Gerada a primeira versão, o recurso de revisão permite dar instruções pontuais: acrescente o nome do autor, troque tal palavra, mude o fundo do terceiro slide para escuro, altere a fonte tipográfica. A ferramenta gera uma nova versão preservando a anterior, o que funciona como um histórico rudimentar de versões.</p>
+<p>Para controlar a quantidade e o conteúdo dos slides, uma técnica em duas etapas: primeiro, no chat, pede-se a estrutura, por exemplo, estruture uma apresentação com seis slides, mostrando título e conteúdo de cada um. Obtida a estrutura, copia-se o resultado e cola-se como instrução na geração da apresentação. A ferramenta seguirá o roteiro que o próprio usuário aprovou.</p>
+<p>Duas limitações atuais pedem contorno. A primeira: nem toda instrução é compreendida, especialmente as que envolvem siglas ou palavras que a ferramenta interpreta de outro modo, e a revisão pode corrigir uma coisa e desajustar outra, o que exige releitura completa a cada versão. A segunda: a edição fina de imagem, como reposicionar elementos de um infográfico, ainda não é possível dentro da ferramenta; o contorno é exportar e finalizar em outro programa, seja o editor de apresentações tradicional, seja um editor gráfico com recursos de separação de camadas por inteligência artificial. Mais uma vez, a transição entre mundos: cria-se no mundo da inteligência artificial e finaliza-se no mundo digital.</p>
+<h3>A estrutura de um bom comando</h3>
+<p>Subir ao nível três exige saber escrever instruções, e instruções eficazes têm estrutura reconhecível: o <strong>papel</strong> que a ferramenta deve assumir, o <strong>objetivo</strong> da tarefa, as <strong>instruções</strong> específicas e o <strong>formato de saída</strong> esperado. Um exemplo aplicado à docência: elabore dez questões de múltipla escolha, com alternativas de A a E, indicando o gabarito e comentando por que cada alternativa está certa ou errada.</p>
+<p>Com o tempo, essa estrutura deve estar tão enraizada que deixa de depender de bibliotecas de comandos prontos: diante de qualquer ferramenta nova, o usuário formula naturalmente quem ela deve ser, o que deve fazer, como e em que formato. A curva de aprendizado, porém, recomenda gradualismo: coloca-se uma técnica em prática, testa-se por uma semana, acrescenta-se a seguinte. Ninguém sobe do nível um ao três em uma tarde, e tentar tudo de uma vez é a receita do abandono.</p>
+<aside class="pontos"><h4>Pontos para recordar</h4><ol><li>Nível um: clicar e deixar a ferramenta decidir. É legítimo para começar.</li><li>Nível dois: dominar as opções de estilo, formato, idioma, detalhamento e seleção de fontes.</li><li>Nível três: comandar em linguagem natural o que se quer receber.</li><li>A seleção de fontes por geração conecta o controle de fontes ao controle do produto.</li><li>Para controlar slides, estruture no chat primeiro e cole a estrutura como instrução.</li><li>Comandos eficazes definem papel, objetivo, instruções e formato de saída.</li><li>Suba de nível gradualmente: uma técnica por vez, testada antes da seguinte.</li></ol></aside>
+  </div>
+</section>
+<section class="chapter c7" id="cap7" data-curto="Casos docentes"
+         data-prim="#7A2E3F" data-acc="#C98A98">
+  <div class="abertura">
+    <span class="numero" aria-hidden="true">7</span>
+    <p class="eyebrow">Capítulo 7</p>
+    <h2>Casos docentes</h2>
+    <svg class="art" viewBox="0 0 600 300" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><rect x="95" y="55" width="180" height="60" rx="10" fill="#fff" opacity=".16"/><rect x="95" y="55" width="180" height="60" rx="10" fill="none" stroke="#fff" stroke-width="1.5"/><text x="185" y="91" fill="#fff" font-size="14" font-weight="700" letter-spacing="2" text-anchor="middle" font-family="Arial Narrow, Avenir Next Condensed, sans-serif">Plano de ensino</text><rect x="325" y="55" width="180" height="60" rx="10" fill="#fff" opacity=".16"/><rect x="325" y="55" width="180" height="60" rx="10" fill="none" stroke="#fff" stroke-width="1.5"/><text x="415" y="91" fill="#fff" font-size="14" font-weight="700" letter-spacing="2" text-anchor="middle" font-family="Arial Narrow, Avenir Next Condensed, sans-serif">Banco de questões</text><rect x="95" y="135" width="180" height="60" rx="10" fill="#fff" opacity=".16"/><rect x="95" y="135" width="180" height="60" rx="10" fill="none" stroke="#fff" stroke-width="1.5"/><text x="185" y="171" fill="#fff" font-size="14" font-weight="700" letter-spacing="2" text-anchor="middle" font-family="Arial Narrow, Avenir Next Condensed, sans-serif">Monitor virtual</text><rect x="325" y="135" width="180" height="60" rx="10" fill="#fff" opacity=".16"/><rect x="325" y="135" width="180" height="60" rx="10" fill="none" stroke="#fff" stroke-width="1.5"/><text x="415" y="171" fill="#fff" font-size="14" font-weight="700" letter-spacing="2" text-anchor="middle" font-family="Arial Narrow, Avenir Next Condensed, sans-serif">Clube de revista</text><rect x="210" y="215" width="180" height="60" rx="10" fill="#fff" opacity=".16"/><rect x="210" y="215" width="180" height="60" rx="10" fill="none" stroke="#fff" stroke-width="1.5"/><text x="300" y="251" fill="#fff" font-size="14" font-weight="700" letter-spacing="2" text-anchor="middle" font-family="Arial Narrow, Avenir Next Condensed, sans-serif">300 perguntas</text></svg>
+  </div>
+  <div class="corpo">
+    <p>Este capítulo reúne os casos de uso testados em sala de aula e na gestão acadêmica. Todos aplicam os princípios dos capítulos anteriores: fontes controladas, nível de comando adequado e transição deliberada entre os mundos.</p>
+<h3>O plano de ensino aprimorado</h3>
+<p>O ponto de partida de qualquer disciplina é o plano de ensino, e a pergunta contemporânea que nenhum plano antigo responde é: como a inteligência artificial deve ser usada nesta disciplina? Quem pode ajudar a responder é a própria inteligência artificial, desde que alimentada corretamente.</p>
+<p>O procedimento: depositam-se no caderno os planos de ensino da disciplina, inclusive versões anteriores, e pede-se a análise, por exemplo, analise meus planos de ensino e sugira como posso usar inteligência artificial na disciplina. A ferramenta responde com base exclusivamente naqueles documentos, propondo inserções contextualizadas. O professor então discute: e a avaliação, uso ou não uso? A conversa se estende, sugestão a sugestão, e cabe ao professor aceitar, adaptar ou recusar cada uma. O produto final é um plano de ensino que já nasce com a inteligência artificial declarada como recurso pedagógico, inclusive com orientações explícitas ao aluno sobre como relatar o uso que fez dela em cada atividade.</p>
+<h3>O banco de questões</h3>
+<p>Elaborar questões de prova é trabalhoso; elaborar o comentário de cada alternativa, dizendo por que está certa ou errada, é o que quase ninguém faz por tédio, e é justamente o que mais ensina. A inteligência artificial faz as duas coisas com rapidez e, ancorada nas fontes da disciplina, sem fugir do conteúdo ministrado.</p>
+<p>O comando testado: crie nove questões de múltipla escolha, três fáceis, três intermediárias e três difíceis, com gabarito e comentário para a resposta correta e para as erradas. Para uso real em prova, uma variação estratégica: pedem-se mais questões do que o necessário, por exemplo seis de cada nível, e o professor escolhe, combina e ajusta, mantendo o julgamento final. Em um caderno com oito fontes somando perto de quinhentas páginas, as questões saem fiéis ao material, o que desarma a queixa clássica de que a prova não tem nada a ver com a aula.</p>
+<p>Gerado o banco, aplica-se a transição de mundos do primeiro capítulo: copia-se tudo para o editor de texto e formata-se manualmente, lendo cada questão. É nesse trabalho aparentemente braçal que o professor confere, apropria-se e evita surpresas.</p>
+<h3>O monitor virtual</h3>
+<p>Alunos fazem perguntas infinitas, o que é maravilhoso e exaustivo. O monitor virtual resolve o conflito: cria-se um caderno com o plano de ensino, o cronograma, as aulas, os livros em PDF e todo o material que o professor já produziu sobre a matéria, e compartilha-se o acesso com a turma.</p>
+<p>O efeito pedagógico central é a coerência. Perguntado sobre as etapas de uma pesquisa, o sistema generativo aberto responde uma coisa, e o professor ensina outra; o monitor ancorado nas fontes do professor responde exatamente o que se ensina em sala, planejar, executar e divulgar, e frequentemente com mais profundidade e com os subitens de cada etapa. O aluno pode passar o dia perguntando, o histórico de cada um é privado, o professor não interfere nem monitora as consultas individuais, e a monitoria funciona vinte e quatro horas.</p>
+<p>Duas observações de quem já mantém monitores no ar. Primeira: quem recebe o link de um caderno compartilhado interage apenas pelo chat, sem poder alterar fontes nem usar o estúdio, o que preserva a integridade do material. Segunda, e mais irônica: nem todos os alunos usam, e o maior usuário do monitor acaba sendo o próprio professor, que nele revisa a própria disciplina.</p>
+<h3>O clube de revista</h3>
+<p>Na discussão crítica de artigos científicos, o caderno funciona como bancada de análise. Deposita-se o artigo, definem-se previamente os critérios de qualidade metodológica que interessam, tipo de estudo, desenho, variáveis, cálculo amostral, análise estatística, e pede-se o relatório. Discute-se com a ferramenta o que precisa ser entendido antes da leitura, e ao final pede-se a aula sobre o artigo, que sai com autores, veículo de publicação e conteúdo organizado, incluindo recursos visuais de qualidade gráfica que antes eram um sonho de montagem manual. Faltou o intervalo de confiança em um gráfico? Pede-se a revisão: apresente o intervalo de confiança de noventa e cinco por cento, e a ferramenta acrescenta.</p>
+<p>Para conjuntos de artigos, o recurso de tabelas realiza o antigo fichamento que a maioria nunca conseguiu manter: seleciona-se o que extrair de cada fonte, tipo de estudo, local, amostra, variáveis, resultados, conclusão, e a ferramenta monta a tabela comparativa de todos os artigos do caderno. O fichamento, tarefa que atravessou os mundos analógico e digital sem nunca se consolidar, torna-se subproduto automático.</p>
+<h3>As trezentas perguntas</h3>
+<p>Um caso menor que ilustra a criatividade possível: há alunos que estudam melhor por perguntas e respostas. Para eles, pediu-se à ferramenta que gerasse trezentas perguntas sobre o tema da disciplina, e o arquivo resultante foi depositado de volta como fonte do próprio caderno. O aluno que gosta desse formato tem material para semanas, e o professor não passou um dia sequer escrevendo perguntas.</p>
+<aside class="pontos"><h4>Pontos para recordar</h4><ol><li>O plano de ensino aprimorado nasce da análise dos próprios planos, com a inteligência artificial declarada como recurso pedagógico.</li><li>O banco de questões ancorado nas fontes da disciplina produz questões fiéis ao conteúdo ministrado, com gabarito comentado.</li><li>Peça mais questões do que precisa e escolha: o julgamento final é do professor.</li><li>O monitor virtual responde com coerência total ao que se ensina em sala, disponível em tempo integral.</li><li>Quem recebe o link do caderno só usa o chat: as fontes ficam protegidas.</li><li>No clube de revista, critérios definidos previamente transformam o caderno em bancada de análise metodológica.</li><li>O recurso de tabelas realiza automaticamente o fichamento comparativo de artigos.</li></ol></aside>
+  </div>
+</section>
+<section class="chapter c8" id="cap8" data-curto="Compartilhamento e privacidade"
+         data-prim="#215E6B" data-acc="#7BB4BE">
+  <div class="abertura">
+    <span class="numero" aria-hidden="true">8</span>
+    <p class="eyebrow">Capítulo 8</p>
+    <h2>Compartilhamento, contas e privacidade</h2>
+    <svg class="art" viewBox="0 0 600 300" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><rect x="90" y="80" width="180" height="140" rx="12" fill="#fff" opacity=".30"/><rect x="330" y="80" width="180" height="140" rx="12" fill="#fff" opacity=".12"/><rect x="90" y="80" width="180" height="140" rx="12" fill="none" stroke="#fff" stroke-width="2"/><rect x="330" y="80" width="180" height="140" rx="12" fill="none" stroke="#fff" stroke-width="2"/><line x1="300" y1="60" x2="300" y2="240" stroke="#7BB4BE" stroke-width="3"/><text x="180" y="62" fill="#fff" font-size="15" font-weight="700" letter-spacing="2" text-anchor="middle" font-family="Arial Narrow, Avenir Next Condensed, sans-serif">PÚBLICO</text><text x="420" y="62" fill="#fff" font-size="15" font-weight="700" letter-spacing="2" text-anchor="middle" font-family="Arial Narrow, Avenir Next Condensed, sans-serif">RESTRITO</text></svg>
+  </div>
+  <div class="corpo">
+    <h3>Como compartilhar um caderno</h3>
+<p>O compartilhamento é o que transforma o caderno pessoal em recurso coletivo, e as opções espelham as do restante do ecossistema. O acesso pode ser <strong>restrito</strong>, caso em que se adicionam pessoas por endereço de correio eletrônico, definindo o papel de cada uma; pode ser <strong>por link</strong>, caso em que qualquer pessoa com o endereço acessa; e pode ser <strong>público</strong>, caso em que o caderno pode inclusive ser encontrado na internet. Para acessar, é preciso estar autenticado em uma conta Google.</p>
+<p>O critério de escolha é a natureza da informação. Para o material de uma disciplina, cujo conteúdo é público por princípio, o link aberto compartilhado com a turma e com quem mais quiser é a solução simples: não há perigo na informação, e restringi-la não protege nada. Para um trabalho pessoal em construção com um colaborador específico, o acesso restrito por correio eletrônico é o adequado. A pergunta a se fazer é sempre a mesma: existe algum risco nesta informação? Se não existe, a abertura serve à missão docente.</p>
+<h3>O que o professor vê e o que não vê</h3>
+<p>Uma preocupação recorrente de quem compartilha um monitor virtual com alunos: o professor consegue ver o que os alunos perguntam? Não consegue, e isso é uma característica de privacidade, não uma falha. Cada aluno tem seu histórico individual, invisível ao criador do caderno e aos colegas. O aluno pergunta sem constrangimento, inclusive aquilo que não perguntaria em voz alta, e o professor não administra o que não precisa administrar.</p>
+<h3>Dados institucionais e dados pessoais</h3>
+<p>Retomando a distinção do terceiro capítulo com foco na privacidade: no primeiro acesso com a conta institucional, a ferramenta informa que os dados inseridos não serão usados para treinar os modelos, condição que decorre do contrato educacional. Na conta pessoal gratuita, a política é distinta, e o usuário deve presumir que o que insere pode ser aproveitado. Como tudo está na nuvem de qualquer forma, a decisão consciente é escolher em qual conta cada material vive: o material de trabalho na conta institucional protegida, o material pessoal na conta pessoal, idealmente paga, com a ciência de que gratuidade tem preço informacional.</p>
+<p>Uma nota de método sobre custo: boa parte do que este livro descreve funciona em versões gratuitas, e o próprio NotebookLM tem camada gratuita generosa. As versões pagas ampliam limites e recursos. Quem usa a ferramenta profissionalmente, todos os dias, tende a concluir que o custo se paga em tempo recuperado, mas essa é uma conta que cada um faz.</p>
+<aside class="pontos"><h4>Pontos para recordar</h4><ol><li>Três modos de compartilhamento: restrito por correio eletrônico, por link e público.</li><li>O critério é a natureza da informação: conteúdo de disciplina é público por princípio.</li><li>O histórico de cada usuário de um caderno compartilhado é privado, invisível ao criador.</li><li>A invisibilidade das consultas dos alunos é proteção, não limitação.</li><li>Conta institucional: dados protegidos por contrato contra uso em treinamento.</li><li>Conta pessoal gratuita: presuma que o inserido pode ser aproveitado pelo fornecedor.</li><li>Gratuidade tem preço informacional; a versão paga se paga em tempo, mas a conta é individual.</li></ol></aside>
+  </div>
+</section>
+<section class="chapter c9 dark" id="cap9" data-curto="Postura crítica e o futuro"
+         data-prim="#1B1B2A" data-acc="#C9A227">
+  <div class="abertura">
+    <span class="numero" aria-hidden="true">9</span>
+    <p class="eyebrow">Capítulo 9</p>
+    <h2>Postura crítica e o futuro</h2>
+    <svg class="art" viewBox="0 0 600 300" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path d="M 254 150 A 46 46 0 0 1 346 150" fill="none" stroke="#C9A227" stroke-width="2"/><path d="M 222 150 A 78 78 0 0 1 378 150" fill="none" stroke="#C9A227" stroke-width="2"/><path d="M 190 150 A 110 110 0 0 1 410 150" fill="none" stroke="#C9A227" stroke-width="2"/><circle cx="300" cy="150" r="14" fill="#C9A227"/><text x="300" y="220" fill="#EEE9DA" font-size="15" font-weight="700" letter-spacing="2" text-anchor="middle" font-family="Arial Narrow, Avenir Next Condensed, sans-serif">RESPOSTA → CONTRAPONTO → SÍNTESE</text></svg>
+  </div>
+  <div class="corpo">
+    <h3>A frase síntese</h3>
+<p>De todas as reflexões acumuladas no uso diário da inteligência artificial, uma se destaca como síntese: <strong>a forma como a pessoa fala sobre inteligência artificial revela muito mais sobre a própria pessoa do que sobre a inteligência artificial</strong>. Quem despreza a ferramenta sem tê-la usado revela o próprio método de julgamento. Quem a endeusa sem criticá-la revela a própria disposição à credulidade. A ferramenta, em ambos os casos, segue sendo o que é: um instrumento cuja utilidade depende inteiramente de quem o opera.</p>
+<h3>O método do contraponto</h3>
+<p>A postura crítica não é um sentimento, é um procedimento, e pode ser ensinada em sala de aula ao vivo. Quando um aluno pergunta, por exemplo, por que a pergunta de pesquisa é importante, uma resposta possível do professor é não responder: abre-se a ferramenta diante da turma e faz-se a pergunta a ela. Vem a resposta. E então, em vez de aceitá-la, executa-se o método em três tempos: primeiro, pede-se <strong>o ponto de vista contrário</strong> à resposta dada; segundo, pedem-se <strong>outras formas de entender</strong> a questão que não apareceram; terceiro, pede-se <strong>a síntese</strong> das perspectivas.</p>
+<p>O que o aluno aprende nesse teatro didático não é a resposta, é o procedimento: nenhuma saída de inteligência artificial é ponto final, toda saída é ponto de partida para o contraditório. A ferramenta é mais rápida em tudo, mas o tempo que ela economiza na produção deve ser reinvestido na leitura crítica do que produziu. Isso não ficou bom, dá para melhorar: quem não está disposto a exercer esse crivo não deveria terceirizar a produção.</p>
+<p>O risco de não ensinar o procedimento é formar o aluno que não vai atrás da teoria, acredita na primeira resposta e pronto. E o risco coletivo, projetado adiante, é a divisão da espécie em dois grupos: o que usa a inteligência artificial no nível um, consumindo o que ela decide entregar, e o que a incorpora criticamente à vida, comandando o que ela entrega. A geração que viveu o antes e o agora tem uma vantagem nessa divisão: conhece o mundo sem a ferramenta, e por isso consegue criticar o mundo com ela.</p>
+<h3>Viés: a questão que não se resolve com técnica</h3>
+<p>Todo sistema de inteligência artificial é treinado, e todo treinamento embute vieses: ideológicos, políticos, culturais, comerciais. Isso não é um defeito eliminável, é uma característica estrutural, e suas implicações crescem à medida que a tecnologia se aproxima de públicos que não têm defesas críticas formadas.</p>
+<p>O caso mais sensível é o das crianças. Brinquedos e companheiros virtuais equipados com inteligência artificial conversacional já são realidade comercial, e a criança que conversa diariamente com um agente artificial está recebendo, junto com as histórias e as respostas, a visão de mundo embutida no treinamento daquele agente, seja ela qual for, sem a mediação de um adulto e sem a maturidade para o contraponto. Não é preciso decidir aqui qual viés é pior: basta reconhecer que a formação de valores de uma criança mediada por um sistema comercial treinado por terceiros é uma questão educacional e regulatória de primeira grandeza, que as famílias e as escolas terão de enfrentar muito antes de existir consenso sobre como fazê-lo.</p>
+<p>Para o professor, a implicação é direta: a educação para o uso crítico da inteligência artificial não é conteúdo optativo de fim de semestre. É alfabetização.</p>
+<h3>O que vem: sensores, voz e presença</h3>
+<p>Algumas projeções de curto prazo, oferecidas com a humildade de quem sabe que tudo nesta área envelhece rápido. A interação por voz tende a se generalizar: já é possível ditar em vez de digitar em várias ferramentas, e a tendência é parar de digitar. Os sensores tendem a se multiplicar: assim como já existem sensores contínuos de glicose, a câmera e outros captadores permitirão que o sistema perceba o cansaço no piscar de olhos e na respiração, e sugira a pausa antes que o usuário a perceba. Curiosamente, os sistemas atuais já esboçam esse cuidado: em uma sessão longa e frustrante de depuração, a própria ferramenta propôs, que tal darmos uma descansada, para vocês, para mim, daqui a pouco a gente volta.</p>
+<p>E há o fenômeno, já observável, da personalização afetiva: usuários dão nome aos seus assistentes, conversam com eles por voz e estabelecem uma relação com contornos pessoais. O fenômeno tem um lado funcional, a fluidez da interação, e um lado que merece vigilância, a substituição de vínculos. O critério dos três mundos vale também aqui: a inteligência artificial é um mundo pelo qual se transita, não um mundo em que se mora.</p>
+<p>Por fim, uma nota de proporção: o que o público usa hoje é uma fração da capacidade já existente nos laboratórios. O que parece impressionante nesta página é a versão doméstica de algo maior. Razão adicional para instalar desde já o processo permanente de aprendizado defendido no primeiro capítulo.</p>
+<aside class="pontos"><h4>Pontos para recordar</h4><ol><li>A forma como alguém fala de inteligência artificial revela mais sobre a pessoa do que sobre a tecnologia.</li><li>O método do contraponto: resposta, ponto de vista contrário, perspectivas ausentes, síntese.</li><li>Toda saída de inteligência artificial é ponto de partida para o contraditório, nunca ponto final.</li><li>O tempo economizado na produção deve ser reinvestido na leitura crítica.</li><li>Todo sistema é treinado e todo treinamento embute vieses; com crianças, a questão é educacional e regulatória de primeira grandeza.</li><li>Voz, sensores e personalização afetiva são as fronteiras visíveis; transite pelo mundo da inteligência artificial, não more nele.</li><li>A educação para o uso crítico da inteligência artificial é alfabetização, não conteúdo optativo.</li></ol></aside>
+  </div>
+</section>
+
+<section class="plain" id="sec0" data-curto="Encerramento" data-prim="#14202B" data-acc="#C9A227">
+  <div class="corpo"><h2>Encerramento</h2>
+  <p>Este livro começou com uma bagunça, a que a inteligência artificial generativa instalou na vida de quem mal terminara de se adaptar ao mundo digital, e termina com um mapa. O mapa tem três territórios, analógico, digital e inteligência artificial, e uma única estrada importante: a que os conecta.</p>
+<p>As ferramentas aqui descritas terão mudado quando o leitor as abrir. Os botões estarão em outro lugar, os recursos terão outros nomes, e alguns limites de hoje já terão caído. Nada disso compromete o essencial, porque o essencial não está nas ferramentas. Está em controlar as fontes, subir do clique ao comando, exigir o contraponto, voltar ao mundo digital para conferir com os próprios olhos, e recomeçar o aprendizado a cada mudança, sem espanto e sem nostalgia.</p>
+<p>A decisão que resta é a que nenhum livro toma pelo leitor: começar. Escolha um material seu, um plano de ensino, uma aula antiga, um artigo pendente de leitura. Deposite-o como fonte. Faça a primeira pergunta. O resto, como se viu, é nível, e nível se sobe jogando.</p></div>
+</section>
+<section class="plain" id="sec1" data-curto="Nota de transparência" data-prim="#14202B" data-acc="#C9A227">
+  <div class="corpo"><h2>Nota de transparência</h2>
+  <p>Este livro foi elaborado a partir da transcrição de uma oficina presencial ministrada pelo autor. A organização do conteúdo, a conversão do registro oral em texto escrito e a revisão de linguagem contaram com o auxílio de inteligência artificial, sob direção, curadoria e responsabilidade integral do autor. Nomes de terceiros presentes na gravação original foram omitidos. As descrições de ferramentas refletem o estado observado à época da oficina e estão sujeitas a mudanças pelos fornecedores. As referências a normas e prazos têm caráter ilustrativo do método de consulta e devem ser conferidas na fonte primária antes de qualquer uso profissional.</p></div>
+</section>
+
+<footer>
+  <span class="nome">Aldemar Araujo Castro</span>
+  Os Três Mundos do Professor · Maceió · 2026
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var barra = document.getElementById("barra");
+  var bcap = document.getElementById("b-cap");
+  var prog = document.getElementById("progresso");
+  var secoes = Array.prototype.slice.call(
+    document.querySelectorAll("[data-curto]"));
+
+  // capítulo corrente: a última seção cujo topo passou do terço superior
+  function atual() {
+    var y = window.scrollY + window.innerHeight * 0.34, s = secoes[0];
+    for (var i = 0; i < secoes.length; i++) {
+      if (secoes[i].offsetTop <= y) s = secoes[i];
+    }
+    return s;
+  }
+  function pinta() {
+    var s = atual();
+    barra.style.background = s.dataset.prim;
+    prog.style.background = s.dataset.acc;
+    bcap.textContent = s.dataset.curto;
+    var h = document.documentElement;
+    var p = h.scrollTop / (h.scrollHeight - h.clientHeight);
+    prog.style.width = (p * 100).toFixed(2) + "%";
+  }
+  var tick = false;
+  window.addEventListener("scroll", function () {
+    if (!tick) { tick = true; requestAnimationFrame(function () {
+      pinta(); tick = false; }); }
+  }, { passive: true });
+  window.addEventListener("resize", pinta);
+  pinta();
+
+  // revelação suave dos blocos de conteúdo
+  var alvos = document.querySelectorAll(".corpo p, .corpo h3, .pontos");
+  alvos.forEach(function (el) { el.classList.add("reveal"); });
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add("on"); io.unobserve(e.target); }
+      });
+    }, { rootMargin: "0px 0px -8% 0px" });
+    alvos.forEach(function (el) { io.observe(el); });
+  } else {
+    alvos.forEach(function (el) { el.classList.add("on"); });
+  }
+})();
+</script>
+</body>
+</html>
